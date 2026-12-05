@@ -1,14 +1,19 @@
 import os
-import json
 import urllib.request
+import urllib.parse
+import json
 
 token = os.environ["TELEGRAM_BOT_TOKEN"]
-api = f"https://api.telegram.org/bot{token}"
+chat_id = os.environ["TELEGRAM_CHAT_ID"]
 
-with urllib.request.urlopen(api + "/getUpdates") as response:
-    data = json.load(response)
+url = f"https://api.telegram.org/bot{token}/sendMessage"
 
-for update in data["result"]:
-    message = update.get("message", {})
-    if message.get("chat", {}).get("type") == "private":
-        print("Chat ID:", message["chat"]["id"])
+data = urllib.parse.urlencode({
+    "chat_id": chat_id,
+    "text": "🔔 نجح اختبار بوت مراقبة Alo Yoga!",
+    "disable_notification": "false"
+}).encode()
+
+with urllib.request.urlopen(url, data=data) as response:
+    result = json.load(response)
+    print("Message sent:", result["ok"])
