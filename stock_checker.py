@@ -1,19 +1,20 @@
-import os
 import urllib.request
-import urllib.parse
 import json
 
-token = os.environ["TELEGRAM_BOT_TOKEN"]
-chat_id = os.environ["TELEGRAM_CHAT_ID"]
+url = "https://www.aloyoga.com/ar-sa/products/u3031rg-accolade-crew-neck-pullover-warm-butter.js"
 
-url = f"https://api.telegram.org/bot{token}/sendMessage"
+request = urllib.request.Request(
+    url,
+    headers={"User-Agent": "Mozilla/5.0"}
+)
 
-data = urllib.parse.urlencode({
-    "chat_id": chat_id,
-    "text": "🔔 نجح اختبار بوت مراقبة Alo Yoga!",
-    "disable_notification": "false"
-}).encode()
+with urllib.request.urlopen(request, timeout=30) as response:
+    product = json.load(response)
 
-with urllib.request.urlopen(url, data=data) as response:
-    result = json.load(response)
-    print("Message sent:", result["ok"])
+print("Product:", product.get("title"))
+
+for variant in product.get("variants", []):
+    print(
+        variant.get("title"),
+        "Available:", variant.get("available")
+    )
